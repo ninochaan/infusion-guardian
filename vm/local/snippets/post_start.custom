@@ -1,0 +1,22 @@
+# Infusion Guardian scripted demo: guardian supervises pumpctl; the
+# injector wedges then kills the controller; recovery is logged live.
+echo "=== INFUSION GUARDIAN DEMO START ==="
+/data/bin/hello
+/data/bin/guardian /data/bin/pumpctl &
+sleep 3
+echo "--- dashboard: steady state ---"
+/data/bin/dashboard --once
+/data/bin/injector rate 40
+sleep 2
+/data/bin/dashboard --once
+echo "--- fault 1: control loop hang ---"
+/data/bin/injector hang
+sleep 3
+/data/bin/dashboard --once
+echo "--- fault 2: controller killed ---"
+/data/bin/injector kill
+sleep 3
+/data/bin/dashboard --once
+echo "--- final status via /dev/infusion ---"
+/data/bin/injector status
+echo "=== INFUSION GUARDIAN DEMO END ==="

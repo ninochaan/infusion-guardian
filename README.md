@@ -53,16 +53,25 @@ Everywhere non-commercial license.
 ```sh
 source ~/qnx800/qnxsdp-env.sh   # or your SDP 8.0 install path
 make                            # cross-compile all components (x86_64)
-make image                      # build the QEMU boot image (mkqnximage)
-make run                        # boot the image in QEMU (serial console)
+make image                      # build the QEMU disk image (mkqnximage, vm/local profile)
+make run                        # boot in QEMU, serial console on stdio
 ```
 
-On the target console, the demo sequence is:
+Booting the image runs the scripted demo automatically at the end of
+startup (`vm/local/snippets/post_start.custom`): the guardian starts,
+spawns pumpctl, the dashboard shows steady state, the injector wedges
+the control loop, the guardian detects the missing heartbeats and
+restarts the controller with the delivered dose preserved, then the
+injector kills the controller and it recovers again. On a live target
+console the same steps are manual:
 
 ```sh
-dashboard &        # live status display
-injector hang      # force a controller hang -> guardian detects + restarts
-injector kill      # force a controller crash -> guardian detects + restarts
+/data/bin/guardian /data/bin/pumpctl &
+/data/bin/dashboard --once
+/data/bin/injector hang      # wedge the loop -> guardian restarts it
+/data/bin/injector kill      # kill the controller -> guardian restarts it
+/data/bin/injector rate 40   # set dose rate (ml/h)
+/data/bin/injector status    # status snapshot from /dev/infusion
 ```
 
 > Note: developed and measured under QEMU (TCG emulation, no KVM), so
@@ -77,10 +86,10 @@ injector kill      # force a controller crash -> guardian detects + restarts
 ├── Makefile               # top-level build (qcc), image + run targets
 ├── LICENSE                # Apache-2.0
 ├── README.md
-├── build/
-│   └── qemu-x86_64.build  # mkifs buildfile for the QEMU image
+├── vm/local/              # mkqnximage profile (snippets ship binaries + demo)
 ├── docs/
-│   └── ARCHITECTURE.md    # process model, message flow, fault model
+│   ├── ARCHITECTURE.md    # process model, message flow, fault model
+│   └── CODELAB.md         # tutorial: self-healing RT service on QNX 8.0
 ├── scripts/
 │   └── run-qemu.sh        # QEMU launch for the built image
 └── src/

@@ -1,0 +1,10 @@
+out/
+vm/output/
+*.img
+serial.log
+# mkqnximage generates per-machine keys/credentials in the profile;
+# they are regenerated on every image build and must never be committed.
+vm/local/misc_files/qtd_private_key.pem
+vm/local/misc_files/ssh_host_*_key
+vm/local/misc_files/shadow
+vm/mkqnximage.log
